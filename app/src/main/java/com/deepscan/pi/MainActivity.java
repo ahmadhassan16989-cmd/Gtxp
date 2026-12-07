@@ -1,0 +1,9 @@
+package com.deepscan.pi;
+import android.app.Activity; import android.os.Bundle; import android.webkit.*; import android.Manifest; import android.content.pm.PackageManager;
+public class MainActivity extends Activity {
+ WebView web; PermissionRequest pending;
+ @Override public void onCreate(Bundle b){super.onCreate(b); web=new WebView(this); setContentView(web); web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true); web.getSettings().setMediaPlaybackRequiresUserGesture(false); web.setWebChromeClient(new WebChromeClient(){@Override public void onPermissionRequest(PermissionRequest r){runOnUiThread(()->{if(!"appassets.androidplatform.net".equals(r.getOrigin().getHost())||!"https".equals(r.getOrigin().getScheme())){r.deny();return;} if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});else{pending=r;requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);}});}}); web.setWebViewClient(new WebViewClient(){@Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){if(r.getUrl().toString().equals("https://appassets.androidplatform.net/index.html")){try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(Exception e){return null;}}return null;}});web.loadUrl("https://appassets.androidplatform.net/index.html");}
+ @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(pending!=null){if(g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)pending.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});else pending.deny();pending=null;}}
+ @Override protected void onStop(){super.onStop();web.evaluateJavascript("stopMic()",null);}
+ @Override protected void onRestart(){super.onRestart();web.evaluateJavascript("startMic()",null);}
+}
