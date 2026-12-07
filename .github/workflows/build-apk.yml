@@ -34,3 +34,5 @@ jobs:
           name: DeepScan-PI-3D-debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+# Trigger build for automatic signal analysis release.
